@@ -1,45 +1,26 @@
-function menu() {
-    respuesta = prompt("\n=== MENÚ DE API ===\n 1. Personajes\n 2. Caracteristica\n Elige una opción:")
-
-    switch (respuesta) {
-        case "1":
-            personajes()
-            break;
-        case "2":
-            caracteristica()
-            break;
-        default:
-            alert("Opción no válida. Por favor, elige 1 o 2.")
-            menu()
-    }
-}
-
-function personajes() {
-const nombre = prompt("Cual personaje de Rick and Morty quieres conocer?")
-
-fetch(`https://rickandmortyapi.com/api/character/?name=${nombre}`)
-  .then((response) => response.json())
-  .then((data) => {
-    if (data.results) {
-    console.log(data.results);
-    } else {
-      console.log("No se encontraron resultados para el personaje: " + nombre);
-    }
+document.getElementById("searchBtn").addEventListener("click",function (){
+  let nombre = document.getElementById("nameInput").value;
+  let linksito="https://rickandmortyapi.com/api/character/?name="+nombre;
+  console.log(linksito);
+  fetch(linksito)
+  .then(function (res){return res.json();})
+  .then((data)=>{
+      console.log(data["results"]);
+      let contenedor = document.getElementById("results");
+      contenedor.innerHTML="";
+      if(data["results"]){
+          for (let i=0;i<data["results"].length;i++){
+          contenedor.innerHTML+=`
+          <div class="card">
+          <img src="${data["results"][i]["image"]}" alt="">
+          <h3>${data["results"][i]["name"]}</h3>
+          <p>Estado: ${data["results"][i]["status"]}</p>
+      </div>
+          `;
+      }
+      }else{
+          contenedor.innerHTML="<p>No hay resultados</p>";
+      }
+      
   })
-}
-
-function caracteristica() {
-const id = prompt("Cual caracteristica de Rick and Morty quieres conocer? (Ejemplo: 1 para 'Alive', 2 para 'Dead', etc.)")
-
-fetch(`https://rickandmortyapi.com/api/character/?status=${id}`)
-  .then((response) => response.json())
-  .then((data) => {
-    if (data.results) {
-    console.log(data.results);
-    } else {
-      console.log("No se encontraron resultados para la característica: " + id);
-    }
-  })
-}
-
-menu()
+})
